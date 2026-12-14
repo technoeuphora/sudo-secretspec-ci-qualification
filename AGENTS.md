@@ -368,9 +368,9 @@ attested only the tarball, not the `.sha256`): each attested file needs its own 
 a `workflow_dispatch` with `-f tag=<existing tag>` proves the build and attestations without publishing. Once a tag is
 pushed, a fix needs a NEW serial; `release.py` refuses the published one.
 
-`scripts/github-ci-run` deletes every workflow but the CI one from an overlay when PyYAML is missing (it is, under
-`bg`), so a release-gate overlay and a hand-run overlay can differ; a test reading `.github/workflows/` must skip
-when they are gone. `just release` refuses under 25 GiB free (`~/.cargo/target-shared` is the usual regenerable win).
+`scripts/github-ci-run` uses PyYAML to remove workflows that could fire on an overlay push.
+It can load PyYAML through `uv`. If neither is available, it keeps only the CI workflow.
+Tests that read other workflows must handle their absence. `just release` refuses under 25 GiB free (`~/.cargo/target-shared` is the usual regenerable win).
 
 macOS bottle (2026-10-18): `sudo-release.yml`'s `bottle` job (read-only token) builds the Homebrew bottle on a GitHub
 macOS runner on every release tag and uploads an artifact; `publish-bottle` (write token, no cargo) attaches it to the
